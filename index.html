@@ -1,0 +1,1605 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DogSocks — Защита лап собак</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== CSS VARIABLES ===== */
+    :root {
+      --wb-dark: #1A0A2E;
+      --wb-purple: #2D1155;
+      --wb-primary: #CB11AB;
+      --wb-accent: #E61E93;
+      --wb-pink: #FF6EC7;
+      --wb-text-gray: #B8A0CC;
+      --wb-border: rgba(203,17,171,0.2);
+      --success-green: #4DFFA0;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--wb-dark);
+      color: #fff;
+      font-family: 'Nunito', ui-sans-serif, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    ::selection { background: var(--wb-primary); color: #fff; }
+
+    /* ===== UTILITIES ===== */
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    @media (min-width: 768px) {
+      .container { padding-left: 1.5rem; padding-right: 1.5rem; }
+    }
+
+    /* ===== GRADIENTS / SHARED ===== */
+    .wb-gradient {
+      background: linear-gradient(90deg, #CB11AB 0%, #E61E93 100%);
+      transition: all 0.3s;
+    }
+    .wb-gradient:hover {
+      background: linear-gradient(90deg, #E61E93 0%, #CB11AB 100%);
+    }
+
+    .glass {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--wb-border);
+    }
+
+    .glass-card {
+      background: rgba(255,255,255,0.05);
+      box-shadow: 0 0 30px rgba(203,17,171,0.3);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--wb-border);
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+    }
+
+    .btn-wb {
+      background: linear-gradient(90deg, #CB11AB 0%, #E61E93 100%);
+      box-shadow: 0 0 30px rgba(203,17,171,0.3);
+      color: #fff;
+      font-weight: 900;
+      padding: 1rem 2rem;
+      border-radius: 1rem;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-wb:hover {
+      background: linear-gradient(90deg, #E61E93 0%, #CB11AB 100%);
+      transform: scale(1.05);
+    }
+    .btn-wb:active { transform: scale(0.95); }
+
+    .section-title {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 3rem;
+      letter-spacing: -0.025em;
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .floating { animation: float 6s ease-in-out infinite; }
+    .animate-float { animation: float 6s ease-in-out infinite; }
+    .animate-float-delayed { animation: float 6s ease-in-out infinite; animation-delay: 2s; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInScale {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    .animate-pulse { animation: pulse 2s cubic-bezier(0.4,0,0.6,1) infinite; }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    @keyframes slideDown {
+      from { transform: translateY(0); }
+      to { transform: translateY(100%); }
+    }
+
+    /* ===== NAVBAR ===== */
+    #navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 50;
+      transition: all 0.3s;
+      padding: 1rem 0;
+    }
+    #navbar.scrolled {
+      background: rgba(26,10,46,0.9);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.5rem 0;
+    }
+
+    .navbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.5rem;
+      text-decoration: none;
+    }
+    .logo-text {
+      font-weight: 900;
+      letter-spacing: -0.05em;
+      color: var(--wb-pink);
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 2rem;
+      list-style: none;
+    }
+    @media (min-width: 1024px) {
+      .nav-links { display: flex; }
+    }
+    .nav-links a {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--wb-text-gray);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: #fff; }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-shrink: 0;
+    }
+    @media (min-width: 768px) {
+      .nav-right { gap: 1.5rem; }
+    }
+
+    .nav-stars {
+      display: none;
+      align-items: center;
+      gap: 0.375rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    @media (min-width: 640px) { .nav-stars { display: flex; } }
+
+    .stars-yellow { display: flex; color: #facc15; }
+
+    .btn-nav {
+      background: linear-gradient(90deg, #CB11AB 0%, #E61E93 100%);
+      color: #fff;
+      padding: 0.5rem 1rem;
+      border-radius: 0.75rem;
+      font-size: 0.625rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-decoration: none;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    @media (min-width: 768px) {
+      .btn-nav { padding: 0.625rem 1.75rem; font-size: 0.75rem; }
+    }
+    .btn-nav:hover { transform: scale(1.05); }
+    .btn-nav:active { transform: scale(0.95); }
+
+    .mobile-menu-btn {
+      display: block;
+      background: none;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      padding: 0.25rem;
+    }
+    @media (min-width: 768px) { .mobile-menu-btn { display: none; } }
+
+    /* Mobile menu */
+    #mobile-menu {
+      display: none;
+      position: absolute;
+      top: 100%; left: 0; right: 0;
+      background: var(--wb-purple);
+      border-bottom: 1px solid var(--wb-border);
+      padding: 1.5rem;
+      flex-direction: column;
+      gap: 1rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    #mobile-menu.open {
+      display: flex;
+      animation: fadeInUp 0.2s ease;
+    }
+    #mobile-menu a {
+      font-size: 1.25rem;
+      font-weight: 700;
+      padding: 0.5rem;
+      color: rgba(255,255,255,0.8);
+      text-decoration: none;
+    }
+    #mobile-menu a:hover { color: #fff; }
+    #mobile-menu .btn-mobile-cta {
+      background: linear-gradient(90deg, #CB11AB 0%, #E61E93 100%);
+      color: #fff;
+      font-weight: 900;
+      padding: 1rem 2.5rem;
+      border-radius: 1rem;
+      text-align: center;
+      text-decoration: none;
+      transition: all 0.3s;
+      display: block;
+    }
+
+    /* ===== HERO ===== */
+    #hero {
+      position: relative;
+      padding-top: 8rem;
+      padding-bottom: 5rem;
+      overflow: hidden;
+      background: var(--wb-dark);
+    }
+    @media (min-width: 768px) {
+      #hero { padding-top: 12rem; padding-bottom: 8rem; }
+    }
+
+    .hero-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3rem;
+      position: relative;
+      z-index: 10;
+    }
+    @media (min-width: 1024px) {
+      .hero-inner { flex-direction: row; }
+    }
+
+    .hero-content {
+      animation: fadeInUp 0.6s ease both;
+    }
+    @media (min-width: 1024px) { .hero-content { width: 50%; } }
+
+    .hero-content .space-y-6 > * + * { margin-top: 1.5rem; }
+
+    .hero-title {
+      font-size: clamp(2.5rem, 8vw, 4.5rem);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.05em;
+      color: #fff;
+    }
+    .hero-title span { color: var(--wb-pink); }
+
+    .hero-desc {
+      font-size: 1.25rem;
+      color: var(--wb-text-gray);
+      max-width: 36rem;
+      line-height: 1.6;
+    }
+    .hero-desc strong { color: #fff; font-weight: 700; margin-left: 0.25rem; }
+
+    .hero-cta-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      padding-top: 1.5rem;
+    }
+    @media (min-width: 640px) {
+      .hero-cta-row { flex-direction: row; }
+    }
+
+    .hero-cta-link {
+      background: linear-gradient(90deg, #CB11AB 0%, #E61E93 100%);
+      color: #fff;
+      font-weight: 900;
+      padding: 1rem 3rem;
+      border-radius: 1rem;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      width: 100%;
+      font-size: 1.125rem;
+      text-decoration: none;
+    }
+    @media (min-width: 640px) { .hero-cta-link { width: auto; } }
+    .hero-cta-link:hover { transform: scale(1.05); }
+    .hero-cta-link:active { transform: scale(0.95); }
+
+    .hero-cta-note {
+      text-align: center;
+      font-size: 0.875rem;
+      color: var(--wb-text-gray);
+      font-weight: 500;
+    }
+    @media (min-width: 640px) { .hero-cta-note { text-align: left; } }
+
+    .hero-image-wrap {
+      animation: fadeInScale 0.6s 0.2s ease both;
+    }
+    @media (min-width: 1024px) { .hero-image-wrap { width: 50%; } }
+
+    .hero-img-container {
+      position: relative;
+      border-radius: 2rem;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.05);
+      box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+      aspect-ratio: 4/5;
+      width: 100%;
+    }
+    .hero-img-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .hero-img-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(26,10,46,0.8), transparent, transparent);
+    }
+
+    /* ===== PROBLEM SECTION ===== */
+    #problems {
+      padding: 6rem 0;
+      background: rgba(45,17,85,0.3);
+    }
+
+    .problem-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    @media (min-width: 768px) { .problem-grid { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 1024px) { .problem-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .problem-card {
+      background: rgba(255,255,255,0.05);
+      box-shadow: 0 0 30px rgba(203,17,171,0.3);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--wb-border);
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      transition: all 0.3s;
+      cursor: default;
+    }
+    .problem-card:hover { border-color: rgba(203,17,171,0.5); }
+    .problem-icon {
+      font-size: 3rem;
+      margin-bottom: 1.5rem;
+      display: inline-block;
+      transition: transform 0.3s;
+    }
+    .problem-card:hover .problem-icon { transform: scale(1.1); }
+    .problem-card h3 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.75rem; }
+    .problem-card p { color: var(--wb-text-gray); line-height: 1.6; }
+
+    /* ===== OBJECTION BLOCK ===== */
+    #objection {
+      padding: 6rem 0;
+      background: linear-gradient(to bottom, var(--wb-dark), var(--wb-purple));
+    }
+
+    .objection-card {
+      background: rgba(203,17,171,0.1);
+      box-shadow: 0 0 30px rgba(203,17,171,0.3);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(203,17,171,0.4);
+      border-radius: 1.5rem;
+      padding: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3rem;
+      overflow: hidden;
+      position: relative;
+    }
+    @media (min-width: 768px) { .objection-card { padding: 4rem; } }
+    @media (min-width: 1024px) { .objection-card { flex-direction: row; } }
+
+    .objection-left {
+      position: relative;
+      z-index: 10;
+    }
+    @media (min-width: 1024px) { .objection-left { width: 50%; } }
+    .objection-left > * + * { margin-top: 1.5rem; }
+
+    .badge-accent {
+      display: inline-block;
+      background: var(--wb-accent);
+      padding: 0.25rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .objection-title {
+      font-size: clamp(2rem, 5vw, 3.75rem);
+      font-weight: 900;
+      letter-spacing: -0.05em;
+      line-height: 1;
+      color: #fff;
+    }
+
+    .divider-accent {
+      height: 0.375rem;
+      width: 8rem;
+      background: var(--wb-accent);
+      border-radius: 9999px;
+    }
+
+    .objection-subtitle {
+      font-size: 1.25rem;
+      color: #fff;
+      font-weight: 500;
+    }
+    @media (min-width: 768px) { .objection-subtitle { font-size: 1.5rem; } }
+
+    .check-list { list-style: none; }
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      font-size: 1.125rem;
+      margin-bottom: 1rem;
+    }
+    .check-icon {
+      color: var(--success-green);
+      flex-shrink: 0;
+      margin-top: 0.125rem;
+      font-size: 1.25rem;
+    }
+    .check-list span { color: var(--wb-text-gray); }
+
+    .objection-right {
+      position: relative;
+    }
+    @media (min-width: 1024px) { .objection-right { width: 50%; } }
+
+    .objection-img-wrap {
+      border-radius: 1.5rem;
+      overflow: hidden;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+      border: 4px solid rgba(203,17,171,0.2);
+      transform: rotate(1deg);
+    }
+    .objection-img-wrap img { width: 100%; height: auto; display: block; }
+
+    .review-bubble {
+      position: absolute;
+      bottom: -1.5rem;
+      right: -1.5rem;
+      background: rgba(255,255,255,0.05);
+      box-shadow: 0 0 30px rgba(203,17,171,0.3);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(77,255,160,0.3);
+      border-radius: 1.5rem;
+      padding: 1rem;
+      max-width: 250px;
+    }
+    .review-bubble p { font-size: 0.875rem; font-style: italic; font-weight: 500; }
+    .review-bubble-author {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .review-bubble-avatar {
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 9999px;
+      background: var(--wb-text-gray);
+    }
+    .review-bubble-name { font-size: 0.75rem; font-weight: 700; color: var(--wb-text-gray); }
+
+    /* ===== BENEFITS ===== */
+    #benefits { padding: 6rem 0; }
+
+    .benefits-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    @media (min-width: 640px) { .benefits-grid { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 1024px) { .benefits-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .benefit-card {
+      background: rgba(255,255,255,0.05);
+      box-shadow: 0 0 30px rgba(203,17,171,0.3);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--wb-border);
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      transition: all 0.3s, background 0.2s;
+    }
+    .benefit-card:hover {
+      transform: translateY(-10px);
+      background: rgba(45,17,85,0.4);
+    }
+
+    .benefit-icon-wrap {
+      width: 3rem;
+      height: 3rem;
+      border-radius: 0.75rem;
+      background: rgba(203,17,171,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+    .benefit-icon-wrap svg { color: var(--wb-pink); width: 24px; height: 24px; }
+    .benefit-card h3 { font-size: 1.5rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .benefit-card p { color: var(--wb-text-gray); line-height: 1.6; }
+
+    /* ===== GALLERY ===== */
+    #gallery { padding: 6rem 0; background: var(--wb-dark); }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    @media (min-width: 768px) { .gallery-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .gallery-item {
+      border-radius: 1rem;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.05);
+      transition: transform 0.3s;
+      background: linear-gradient(145deg, #2D1155, #1A0A2E);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: 4/3;
+    }
+    .gallery-item.row-span-2 { grid-row: span 2; aspect-ratio: auto; }
+    .gallery-item:hover { transform: scale(1.02); }
+
+    .gallery-item .placeholder-text {
+      color: var(--wb-pink);
+      font-weight: 700;
+      text-align: center;
+      padding: 1rem;
+      font-size: 1rem;
+      text-shadow: 0 2px 10px rgba(203,17,171,0.5);
+      background: linear-gradient(135deg, rgba(203,17,171,0.2), rgba(230,30,147,0.1));
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.7s;
+    }
+    .gallery-item:hover img { transform: scale(1.1); }
+
+    /* ===== SIZE GUIDE ===== */
+    #sizes { padding-top: 6rem; padding-bottom: 3rem; background: rgba(45,17,85,0.3); }
+
+    .size-intro { max-width: 56rem; margin: 0 auto; text-align: center; margin-bottom: 4rem; }
+    .size-subtitle { font-size: 1.25rem; color: var(--wb-text-gray); margin-top: 1rem; }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 3rem;
+      position: relative;
+    }
+    @media (min-width: 768px) { .steps-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .connector-line {
+      display: none;
+      position: absolute;
+      top: 6rem;
+      left: 25%;
+      right: 25%;
+      height: 2px;
+      background: linear-gradient(to right, var(--wb-primary), var(--wb-accent), var(--wb-primary));
+      opacity: 0.2;
+    }
+    @media (min-width: 768px) { .connector-line { display: block; } }
+
+    .step-item {
+      text-align: center;
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .step-num {
+      width: 4rem;
+      height: 4rem;
+      border-radius: 9999px;
+      background: var(--wb-primary);
+      color: #fff;
+      font-size: 1.875rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 10px 30px rgba(203,17,171,0.4);
+    }
+    .step-item h3 { font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; }
+    .step-item p { color: var(--wb-text-gray); }
+
+    .size-table-wrap {
+      margin-top: 4rem;
+      background: rgba(255,255,255,0.05);
+      box-shadow: 0 0 30px rgba(203,17,171,0.3);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--wb-border);
+      border-radius: 1.5rem;
+      overflow-x: auto;
+      padding: 0;
+    }
+
+    .size-table {
+      width: 100%;
+      text-align: left;
+      border-collapse: collapse;
+    }
+    .size-table thead tr {
+      background: rgba(203,17,171,0.2);
+      border-bottom: 1px solid var(--wb-border);
+    }
+    .size-table th {
+      padding: 1.5rem;
+      font-weight: 900;
+      font-size: 1.125rem;
+    }
+    .size-table tbody tr {
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      transition: background 0.2s;
+    }
+    .size-table tbody tr:last-child { border-bottom: none; }
+    .size-table tbody tr:hover { background: rgba(255,255,255,0.05); }
+    .size-table td { padding: 1.5rem; }
+    .size-letter {
+      font-weight: 900;
+      color: var(--wb-pink);
+      font-size: 1.5rem;
+    }
+    .size-width { font-weight: 700; }
+    .size-breeds { color: var(--wb-text-gray); }
+
+    /* ===== SEASON SECTION ===== */
+    #seasons { padding-top: 6rem; padding-bottom: 3rem; background: var(--wb-dark); color: #fff; }
+
+    .season-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    @media (min-width: 768px) { .season-grid { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 1024px) { .season-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .season-item { text-align: center; }
+    .season-icon-wrap {
+      width: 5rem;
+      height: 5rem;
+      background: rgba(255,255,255,0.05);
+      border-radius: 1.5rem;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      transition: all 0.3s;
+    }
+    .season-item:hover .season-icon-wrap {
+      background: rgba(203,17,171,0.2);
+      transform: rotate(6deg);
+    }
+    .season-icon-wrap svg { width: 32px; height: 32px; }
+    .season-item h3 { font-size: 1.5rem; font-weight: 900; margin-bottom: 0.75rem; }
+    .season-item p { color: var(--wb-text-gray); line-height: 1.6; padding: 0 1rem; }
+
+    /* ===== REVIEWS ===== */
+    #reviews { padding-top: 3rem; padding-bottom: 3rem; overflow: hidden; background: rgba(45,17,85,0.2); }
+
+    .reviews-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      overflow: hidden;
+    }
+    .reviews-scroll-hint {
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--wb-text-gray);
+    }
+    @media (min-width: 768px) { .reviews-scroll-hint { display: flex; } }
+
+    .reviews-title { margin-bottom: 0; }
+    .reviews-title span {
+      color: var(--wb-pink);
+      text-decoration: underline;
+      text-decoration-color: rgba(203,17,171,0.3);
+    }
+
+    .reviews-track {
+      display: flex;
+      gap: 1.5rem;
+      overflow-x: auto;
+      padding-bottom: 3rem;
+      padding-left: 1rem;
+      margin-left: -1rem;
+      padding-right: 1rem;
+      margin-right: -1rem;
+      scroll-behavior: smooth;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .reviews-track::-webkit-scrollbar { display: none; }
+
+    .review-card {
+      background: rgba(255,255,255,0.05);
+      box-shadow: 0 0 30px rgba(203,17,171,0.3);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--wb-border);
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      min-width: 300px;
+      flex-shrink: 0;
+    }
+    @media (min-width: 768px) { .review-card { min-width: 420px; } }
+
+    .review-stars { display: flex; color: #facc15; margin-bottom: 1rem; }
+    .review-text {
+      font-size: 1.125rem;
+      font-style: italic;
+      color: rgba(255,255,255,0.9);
+      margin-bottom: 1.5rem;
+      line-height: 1.6;
+    }
+    .review-author {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 1rem;
+    }
+    .review-avatar {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, var(--wb-primary), var(--wb-accent));
+    }
+    .review-name { font-weight: 700; }
+    .review-pet { font-size: 0.875rem; color: var(--wb-text-gray); }
+
+    .reviews-track-outer { position: relative; }
+    .reviews-fade-right {
+      display: none;
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 3rem;
+      width: 5rem;
+      background: linear-gradient(to left, var(--wb-dark), transparent);
+      pointer-events: none;
+      z-index: 10;
+    }
+    @media (min-width: 768px) { .reviews-fade-right { display: block; } }
+
+    .reviews-mobile-hint {
+      display: flex;
+      justify-content: center;
+      margin-top: 0.5rem;
+    }
+    @media (min-width: 768px) { .reviews-mobile-hint { display: none; } }
+
+    /* ===== FINAL CTA ===== */
+    #final-cta { padding-top: 3rem; padding-bottom: 6rem; position: relative; overflow: hidden; }
+
+    .final-cta-inner {
+      text-align: center;
+      position: relative;
+      z-index: 10;
+      animation: fadeInUp 0.6s ease both;
+    }
+    .final-cta-inner > * + * { margin-top: 2rem; }
+
+    .cta-eyebrow {
+      color: var(--wb-accent);
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .cta-title {
+      font-size: clamp(2.5rem, 10vw, 6rem);
+      font-weight: 900;
+      letter-spacing: -0.05em;
+      line-height: 1;
+      max-width: 64rem;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .cta-subtitle {
+      font-size: 1.5rem;
+      color: var(--wb-text-gray);
+      max-width: 42rem;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .cta-btn-wrap { padding-top: 2rem; }
+
+    .btn-final {
+      background: linear-gradient(90deg, #CB11AB 0%, #E61E93 100%);
+      box-shadow: 0 10px 50px rgba(203,17,171,0.6);
+      color: #fff;
+      font-weight: 900;
+      padding: 2rem 4rem;
+      border-radius: 1rem;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-size: 1.5rem;
+      text-decoration: none;
+    }
+    .btn-final:hover {
+      background: linear-gradient(90deg, #E61E93 0%, #CB11AB 100%);
+      transform: scale(1.05);
+    }
+    .btn-final:active { transform: scale(0.95); }
+
+    .cta-note { margin-top: 1rem; color: var(--wb-text-gray); font-weight: 700; }
+
+    .cta-stats {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5rem;
+      padding-top: 3rem;
+      color: var(--wb-text-gray);
+      font-weight: 700;
+    }
+    .cta-stat { display: flex; flex-direction: column; align-items: center; }
+    .cta-stat-value { color: #fff; font-size: 1.875rem; }
+    .cta-divider { width: 1px; height: 3rem; background: rgba(255,255,255,0.1); }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      padding: 2rem 3rem;
+    }
+    @media (min-width: 768px) {
+      footer { flex-direction: row; gap: 4rem; }
+    }
+
+    .footer-item { display: flex; align-items: center; gap: 1rem; }
+    .footer-item .icon { font-size: 1.5rem; }
+    .footer-item-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-color: var(--wb-primary);
+    }
+    .footer-item-sub { font-size: 0.625rem; color: var(--wb-text-gray); }
+    .footer-divider { display: none; }
+    @media (min-width: 768px) {
+      .footer-divider {
+        display: block;
+        width: 1px;
+        height: 1.5rem;
+        background: rgba(255,255,255,0.1);
+      }
+    }
+
+    /* ===== STICKY CTA (mobile) ===== */
+    #sticky-cta {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 60;
+      padding: 1rem;
+      background: rgba(26,10,46,0.8);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--wb-border);
+    }
+    @media (max-width: 767px) {
+      #sticky-cta.visible { display: block; animation: slideUp 0.3s ease; }
+    }
+    #sticky-cta a {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background: linear-gradient(90deg, #CB11AB 0%, #E61E93 100%);
+      box-shadow: 0 0 30px rgba(203,17,171,0.3);
+      color: #fff;
+      font-weight: 900;
+      padding: 1.25rem 2rem;
+      border-radius: 1rem;
+      font-size: 1.25rem;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+
+    /* ===== ICON SVG HELPERS ===== */
+    .icon-svg { display: inline-block; vertical-align: middle; }
+
+    /* ===== RESPONSIVE HELPERS ===== */
+    .hidden-mobile { display: none; }
+    @media (min-width: 768px) { .hidden-mobile { display: block; } }
+
+    /* max-w helpers */
+    .max-w-4xl { max-width: 56rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .text-center { text-align: center; }
+
+    /* Scroll on view fade-in */
+    .fade-in-view {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .fade-in-view.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<header id="navbar">
+  <div class="container navbar-inner">
+    <!-- Logo -->
+    <a href="#" class="logo">
+      <span>🐾</span>
+      <span class="logo-text">DogSocks</span>
+    </a>
+
+    <!-- Desktop nav -->
+    <nav>
+      <ul class="nav-links">
+        <li><a href="#problems">Зачем</a></li>
+        <li><a href="#objection">Фиксация</a></li>
+        <li><a href="#sizes">Размеры</a></li>
+        <li><a href="#reviews">Отзывы</a></li>
+      </ul>
+    </nav>
+
+    <!-- Right side -->
+    <div class="nav-right">
+      <div class="nav-stars">
+        <div class="stars-yellow">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <span>4.8</span>
+      </div>
+      <a href="#problems" class="btn-nav">Узнать больше</a>
+      <button class="mobile-menu-btn" id="menuBtn" aria-label="Меню">
+        <svg id="iconMenu" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <svg id="iconClose" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Menu -->
+  <div id="mobile-menu">
+    <a href="#problems" class="mobile-nav-link">Зачем</a>
+    <a href="#objection" class="mobile-nav-link">Фиксация</a>
+    <a href="#sizes" class="mobile-nav-link">Размеры</a>
+    <a href="#reviews" class="mobile-nav-link">Отзывы</a>
+    <a href="#problems" class="btn-mobile-cta">Узнать больше</a>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===== HERO ===== -->
+  <section id="hero">
+    <div class="container">
+      <div class="hero-inner">
+        <!-- Text -->
+        <div class="hero-content">
+          <div class="space-y-6" style="display:flex;flex-direction:column;gap:1.5rem;">
+            <h1 class="hero-title">
+              Лапы вашей собаки <br />
+              <span>заслуживают защиты</span>
+            </h1>
+            <p class="hero-desc">
+              Носки с нескользящей подошвой защищают лапы от реагентов, льда и горячего асфальта.
+              <strong>Надежно держатся и не спадают</strong>
+            </p>
+            <div class="hero-cta-row">
+              <a href="#problems" class="hero-cta-link">
+                Узнать больше
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+              <div class="hero-cta-note">
+                ⚡ Быстрая доставка Wildberries <br />
+                Выбор заботливых владельцев
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Image (ГЛАВНОЕ ФОТО) -->
+        <div class="hero-image-wrap" style="width:100%;">
+          <div class="hero-img-container">
+            <img
+              src="https://i.ibb.co/BHw4YrSP/IMG-0663.jpg"
+              alt="Собака в защитных носочках DogSocks"
+              referrerpolicy="no-referrer"
+            />
+            <div class="hero-img-overlay"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PROBLEMS ===== -->
+  <section id="problems">
+    <div class="container">
+      <h2 class="section-title">Почему <span style="color:var(--wb-primary);font-weight:900;">опасно</span> гулять без защиты?</h2>
+      <div class="problem-grid">
+        <div class="problem-card fade-in-view">
+          <div class="problem-icon">🧪</div>
+          <h3>Химия и соль</h3>
+          <p>Зимние реагенты вызывают химические ожоги и трещины на подушечках.</p>
+        </div>
+        <div class="problem-card fade-in-view" style="transition-delay:0.1s">
+          <div class="problem-icon">🔥</div>
+          <h3>Раскаленный асфальт</h3>
+          <p>Летом асфальт нагревается до 60°C. Собаке больно наступать.</p>
+        </div>
+        <div class="problem-card fade-in-view" style="transition-delay:0.2s">
+          <div class="problem-icon">🩹</div>
+          <h3>Травмы и порезы</h3>
+          <p>Разбитое стекло, острые камни или лед могут серьезно поранить лапу.</p>
+        </div>
+        <div class="problem-card fade-in-view" style="transition-delay:0.3s">
+          <div class="problem-icon">🧼</div>
+          <h3>Грязь в доме</h3>
+          <p>После прогулки нужно мыть лапы. Это стресс для собаки и уборка для вас.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== OBJECTION ===== -->
+  <section id="objection">
+    <div class="container">
+      <div class="objection-card">
+        <!-- Left -->
+        <div class="objection-left">
+          <div class="badge-accent">Главный страх</div>
+          <h2 class="objection-title">
+            «Моя собака сразу <br />
+            их снимет!»
+          </h2>
+          <div class="divider-accent"></div>
+          <p class="objection-subtitle">Это исключено. Мы разработали систему двойной фиксации.</p>
+
+          <ul class="check-list">
+            <li>
+              <span class="check-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              </span>
+              <span>Эластичная манжета плотно облегает сустав</span>
+            </li>
+            <li>
+              <span class="check-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              </span>
+              <span>Силиконовое напыление внутри не дает носку крутиться</span>
+            </li>
+            <li>
+              <span class="check-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              </span>
+              <span>Дополнительные ремешки-липучки (в комплекте) для гиперактивных собак</span>
+            </li>
+          </ul>
+
+          <div style="padding-top:1.5rem;">
+            <a href="https://www.wildberries.ru/catalog/307144037/detail.aspx" target="_blank" rel="noopener noreferrer" class="btn-wb" style="font-size:1.125rem;">
+              Убедиться на Wildberries
+            </a>
+          </div>
+        </div>
+
+        <!-- Right (ФОТО ПОД КНОПКОЙ) -->
+        <div class="objection-right" style="width:100%;">
+          <div class="objection-img-wrap">
+            <img src="https://i.ibb.co/CKZ5PXWM/IMG-0184.jpg" alt="Надежная фиксация" referrerpolicy="no-referrer" />
+          </div>
+          <div class="review-bubble">
+            <p>«Бегали по лесу 2 часа, носки на месте! Это магия.»</p>
+            <div class="review-bubble-author">
+              <div class="review-bubble-avatar"></div>
+              <span class="review-bubble-name">— Мария и овчарка Арчи</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== BENEFITS ===== -->
+  <section id="benefits">
+    <div class="container">
+      <h2 class="section-title">Совершенство в <span style="color:var(--wb-accent);">деталях</span></h2>
+      <div class="benefits-grid">
+        <div class="benefit-card fade-in-view">
+          <div class="benefit-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h3>Anti-Slip</h3>
+          <p>Силиконовая подошва для паркета и кафеля</p>
+        </div>
+        <div class="benefit-card fade-in-view" style="transition-delay:0.1s">
+          <div class="benefit-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 5.172C10 3.782 8.423 2.679 6.5 3c-2.823.47-4.113 6.006-4 7 .08.703 1.725 1.722 3.656 1 1.261-.472 1.96-1.45 2.344-2.5"/><path d="M14.267 5.172c0-1.39 1.577-2.493 3.5-2.172 2.823.47 4.113 6.006 4 7-.08.703-1.725 1.722-3.656 1-1.261-.472-1.855-1.45-2.239-2.5"/><path d="M8 14v.5"/><path d="M16 14v.5"/><path d="M11.25 16.25h1.5L12 17l-.75-.75Z"/><path d="M4.42 11.247A13.152 13.152 0 0 0 4 14.556C4 18.728 7.582 21 12 21s8-2.272 8-6.444c0-1.061-.162-2.2-.493-3.309m-9.243-6.082A8.801 8.801 0 0 1 12 5c.78 0 1.5.108 2.161.306"/></svg>
+          </div>
+          <h3>Eco-Cotton</h3>
+          <p>Дышащий хлопок высшего качества</p>
+        </div>
+        <div class="benefit-card fade-in-view" style="transition-delay:0.2s">
+          <div class="benefit-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 17.58A5 5 0 0 0 18 8h-1.26A8 8 0 1 0 4 16.25"/><line x1="8" y1="16" x2="8.01" y2="16"/><line x1="8" y1="20" x2="8.01" y2="20"/><line x1="12" y1="18" x2="12.01" y2="18"/><line x1="12" y1="22" x2="12.01" y2="22"/><line x1="16" y1="16" x2="16.01" y2="16"/><line x1="16" y1="20" x2="16.01" y2="20"/></svg>
+          </div>
+          <h3>Waterproof</h3>
+          <p>Защита от влаги и брызг</p>
+        </div>
+        <div class="benefit-card fade-in-view" style="transition-delay:0.3s">
+          <div class="benefit-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3>Soft Touch</h3>
+          <p>Внутри нет швов, не натирает лапы</p>
+        </div>
+        <div class="benefit-card fade-in-view" style="transition-delay:0.4s">
+          <div class="benefit-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </div>
+          <h3>Universal</h3>
+          <p>Тянутся под любой объем пясти</p>
+        </div>
+        <div class="benefit-card fade-in-view" style="transition-delay:0.5s">
+          <div class="benefit-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          </div>
+          <h3>Easy Care</h3>
+          <p>Машинная стирка при 30 градусах</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== GALLERY (ФИОЛЕТОВЫЕ ГРАДИЕНТЫ + ТЕКСТ) ===== -->
+  <section id="gallery">
+    <div class="container">
+      <h2 class="section-title">Как это выглядит <span style="color:var(--wb-primary);letter-spacing:-0.05em;">в жизни</span></h2>
+      <div class="gallery-grid">
+        <div class="gallery-item"><div class="placeholder-text">Здесь будет реальное фото из отзывов</div></div>
+        <div class="gallery-item"><div class="placeholder-text">Здесь будет реальное фото из отзывов</div></div>
+        <div class="gallery-item row-span-2"><div class="placeholder-text">Здесь будет реальное фото из отзывов</div></div>
+        <div class="gallery-item"><div class="placeholder-text">Здесь будет реальное фото из отзывов</div></div>
+        <div class="gallery-item"><div class="placeholder-text">Здесь будет реальное фото из отзывов</div></div>
+        <div class="gallery-item"><div class="placeholder-text">Здесь будет реальное фото из отзывов</div></div>
+        <div class="gallery-item"><div class="placeholder-text">Здесь будет реальное фото из отзывов</div></div>
+        <div class="gallery-item"><div class="placeholder-text">Здесь будет реальное фото из отзывов</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SIZE GUIDE ===== -->
+  <section id="sizes">
+    <div class="container">
+      <div class="size-intro">
+        <h2 class="section-title" style="margin-bottom:1rem;">Как подобрать размер?</h2>
+        <p class="size-subtitle">Всего 3 простых шага к идеальной посадке</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="connector-line"></div>
+
+        <div class="step-item fade-in-view">
+          <div class="step-num">1</div>
+          <h3>Поставьте лапу</h3>
+          <p>Поставьте переднюю лапу собаки на лист чистой бумаги.</p>
+        </div>
+        <div class="step-item fade-in-view" style="transition-delay:0.1s">
+          <div class="step-num">2</div>
+          <h3>Обведите контур</h3>
+          <p>Обведите лапу ручкой (не отрывая бумагу от пола).</p>
+        </div>
+        <div class="step-item fade-in-view" style="transition-delay:0.2s">
+          <div class="step-num">3</div>
+          <h3>Измерьте ширину</h3>
+          <p>Важно измерить ширину в самом широком месте лапы.</p>
+        </div>
+      </div>
+
+      <div class="size-table-wrap">
+        <table class="size-table">
+          <thead>
+            <tr>
+              <th>Размер</th>
+              <th>Ширина лапы (см)</th>
+              <th>Породы (пример)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="size-letter">S</td>
+              <td class="size-width">3.5 - 4.5 см</td>
+              <td class="size-breeds">Йорк, Той-терьер, Шпиц</td>
+            </tr>
+            <tr>
+              <td class="size-letter">M</td>
+              <td class="size-width">4.5 - 5.5 см</td>
+              <td class="size-breeds">Джек-рассел, Корги, Мопс</td>
+            </tr>
+            <tr>
+              <td class="size-letter">L</td>
+              <td class="size-width">5.5 - 6.5 см</td>
+              <td class="size-breeds">Хаски, Лабрадор, Ретривер</td>
+            </tr>
+            <tr>
+              <td class="size-letter">XL</td>
+              <td class="size-width">6.5 - 8.0 см</td>
+              <td class="size-breeds">Овчарка, Акита, Кане Корсо</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SEASONS ===== -->
+  <section id="seasons">
+    <div class="container">
+      <h2 class="section-title">Нужны <span style="color:var(--wb-pink);">в любое</span> время года</h2>
+      <div class="season-grid">
+        <div class="season-item fade-in-view">
+          <div class="season-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" width="32" height="32"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+          </div>
+          <h3>Зима</h3>
+          <p>Защита от соли, химии и ледяной крошки. Тепло подушечкам.</p>
+        </div>
+        <div class="season-item fade-in-view" style="transition-delay:0.1s">
+          <div class="season-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2" width="32" height="32"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+          </div>
+          <h3>Лето</h3>
+          <p>Защита от ожогов об асфальт и битого стекла в траве.</p>
+        </div>
+        <div class="season-item fade-in-view" style="transition-delay:0.2s">
+          <div class="season-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" width="32" height="32"><path d="M20 17.58A5 5 0 0 0 18 8h-1.26A8 8 0 1 0 4 16.25"/><line x1="8" y1="16" x2="8.01" y2="16"/><line x1="8" y1="20" x2="8.01" y2="20"/><line x1="12" y1="18" x2="12.01" y2="18"/><line x1="12" y1="22" x2="12.01" y2="22"/><line x1="16" y1="16" x2="16.01" y2="16"/><line x1="16" y1="20" x2="16.01" y2="20"/></svg>
+          </div>
+          <h3>Осень/Весна</h3>
+          <p>Лапы остаются сухими и чистыми. Больше никакого песка в ванной.</p>
+        </div>
+        <div class="season-item fade-in-view" style="transition-delay:0.3s">
+          <div class="season-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2" width="32" height="32"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+          <h3>Дома</h3>
+          <p>Не дает скользить на ламинате, защищает паркет от царапин.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== REVIEWS ===== -->
+  <section id="reviews">
+    <div class="container">
+      <div class="reviews-header">
+        <h2 class="section-title reviews-title">Что говорят <span>владельцы</span></h2>
+        <div class="reviews-scroll-hint animate-pulse">
+          <span style="font-size:0.75rem;font-weight:900;text-transform:uppercase;letter-spacing:0.1em;">Листайте</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+      </div>
+
+      <div class="reviews-track-outer">
+        <div class="reviews-track">
+
+          <div class="review-card">
+            <div class="review-stars">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            <p class="review-text">«Спасение! Раньше Боня постоянно лизала лапы после прогулки — соль разъедала кожу. Теперь гуляем только в носочках, лапки чистые и здоровые.»</p>
+            <div class="review-author">
+              <div class="review-avatar"></div>
+              <div>
+                <div class="review-name">Анна</div>
+                <div class="review-pet">Корги Боня</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="review-card">
+            <div class="review-stars">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            <p class="review-text">«Думал, хаски снимет их нажав один раз, но нет. Липучки держат отлично даже когда он несется по сугробам.»</p>
+            <div class="review-author">
+              <div class="review-avatar"></div>
+              <div>
+                <div class="review-name">Дмитрий</div>
+                <div class="review-pet">Хаски Зевс</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="review-card">
+            <div class="review-stars">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            <p class="review-text">«Идеально подошли S. Теперь не скользит по ламинату и не боится ходить по плитке в ТЦ.»</p>
+            <div class="review-author">
+              <div class="review-avatar"></div>
+              <div>
+                <div class="review-name">Елена</div>
+                <div class="review-pet">Йорк Микки</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="review-card">
+            <div class="review-stars">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            <p class="review-text">«Брали L. Качество огонь, стираем после каждой прогулки — как новые уже месяц.»</p>
+            <div class="review-author">
+              <div class="review-avatar"></div>
+              <div>
+                <div class="review-name">Виктор</div>
+                <div class="review-pet">Лабрадор Барон</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="review-card">
+            <div class="review-stars">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            <p class="review-text">«Красивые и полезные. На WB дошли за день. Продавец супер, помог с размером.»</p>
+            <div class="review-author">
+              <div class="review-avatar"></div>
+              <div>
+                <div class="review-name">Ольга</div>
+                <div class="review-pet">Мопс Пончик</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="reviews-fade-right"></div>
+      </div>
+
+      <div class="reviews-mobile-hint">
+        <div class="animate-pulse" style="display:flex;align-items:center;gap:0.5rem;color:var(--wb-text-gray);">
+          <span style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;">Листайте вправо</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FINAL CTA ===== -->
+  <section id="final-cta">
+    <div class="container">
+      <div class="final-cta-inner max-w-4xl mx-auto">
+        <div class="cta-eyebrow">Ваш лучший друг ждет</div>
+        <h2 class="cta-title">
+          Подарите комфорт <br />
+          каждому шагу
+        </h2>
+        <p class="cta-subtitle">
+          Закажите защитные носки сейчас и получите быструю доставку от Wildberries уже завтра
+        </p>
+
+        <div class="cta-btn-wrap">
+          <a href="https://www.wildberries.ru/catalog/307144037/detail.aspx" target="_blank" rel="noopener noreferrer" class="btn-final">
+            Передать привет питомцу
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+          <p class="cta-note">Доставка через Wildberries</p>
+        </div>
+
+        <div class="cta-stats">
+          <div class="cta-stat">
+            <span class="cta-stat-value">★★★★★</span>
+            <span>4.8 Рейтинг</span>
+          </div>
+          <div class="cta-divider"></div>
+          <div class="cta-stat">
+            <span class="cta-stat-value">60 дней</span>
+            <span>Гарантия качества</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-item">
+    <span class="icon">🧶</span>
+    <div>
+      <div class="footer-item-label">Мягкий хлопок</div>
+      <div class="footer-item-sub">Дышащий материал</div>
+    </div>
+  </div>
+  <div class="footer-divider"></div>
+  <div class="footer-item">
+    <span class="icon">📏</span>
+    <div>
+      <div class="footer-item-label">Все размеры</div>
+      <div class="footer-item-sub">От шпица до лабрадора</div>
+    </div>
+  </div>
+  <div class="footer-divider"></div>
+  <div class="footer-item">
+    <span class="icon">🛷</span>
+    <div>
+      <div class="footer-item-label">Антискользящие</div>
+      <div class="footer-item-sub">Прорезиненная стопа</div>
+    </div>
+  </div>
+</footer>
+
+<!-- ===== STICKY CTA (mobile) ===== -->
+<div id="sticky-cta">
+  <a href="https://www.wildberries.ru/catalog/307144037/detail.aspx" target="_blank" rel="noopener noreferrer">
+    Купить на Wildberries
+  </a>
+</div>
+
+<script>
+  // === Navbar scroll ===
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 20);
+  });
+
+  // === Mobile menu toggle ===
+  const menuBtn = document.getElementById('menuBtn');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const iconMenu = document.getElementById('iconMenu');
+  const iconClose = document.getElementById('iconClose');
+
+  menuBtn.addEventListener('click', () => {
+    const isOpen = mobileMenu.classList.toggle('open');
+    iconMenu.style.display = isOpen ? 'none' : 'block';
+    iconClose.style.display = isOpen ? 'block' : 'none';
+  });
+
+  // Close mobile menu on link click
+  document.querySelectorAll('.mobile-nav-link, #mobile-menu .btn-mobile-cta').forEach(link => {
+    link.addEventListener('click', () => {
+      mobileMenu.classList.remove('open');
+      iconMenu.style.display = 'block';
+      iconClose.style.display = 'none';
+    });
+  });
+
+  // === Sticky CTA ===
+  const stickyCta = document.getElementById('sticky-cta');
+  window.addEventListener('scroll', () => {
+    stickyCta.classList.toggle('visible', window.scrollY > 800);
+  });
+
+  // === Scroll fade-in ===
+  const fadeEls = document.querySelectorAll('.fade-in-view');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.15 });
+
+  fadeEls.forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
+```
